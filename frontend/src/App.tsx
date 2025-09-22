@@ -133,13 +133,13 @@ function App() {
 
   const handleDownload = async (id: string) => {
     try {
+      // Get the file info first to get the original filename
+      const file = files.find(f => f.id === id);
+      const filename = file ? file.filename : "download";
+      
       const response = await axios.get(`${API_URL}/download/${id}`, {
         responseType: "blob",
       });
-      const contentDisposition = response.headers["content-disposition"];
-      const filenameMatch =
-        contentDisposition && contentDisposition.match(/filename="(.+)"/);
-      const filename = filenameMatch ? filenameMatch[1] : "download";
 
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");

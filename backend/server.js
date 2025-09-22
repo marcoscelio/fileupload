@@ -259,10 +259,24 @@ app.get('/api/download/:id', async (req, res) => {
     }
 
     const filePath = path.join(uploadsDir, file.savedFilename);
+    
+    // Check if file exists on disk
+    try {
+      await fs.access(filePath);
+    } catch (err) {
+      console.error('File not found on disk:', file.savedFilename);
+      return res.status(404).json({ error: 'File not found on disk' });
+    }
+
+    console.log('Downloading file:', file.savedFilename, 'as:', file.filename);
+
+    // Use res.download which handles everything properly
     res.download(filePath, file.filename);
   } catch (error) {
     console.error('Download error:', error);
-    res.status(500).json({ error: 'Failed to download file' });
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Failed to download file' });
+    }
   }
 });
 
